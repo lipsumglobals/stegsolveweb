@@ -1,43 +1,38 @@
 # StegSolveWeb
 
-Анализ изображений и битовых плоскостей прямо в браузере. Без установки и загрузки файлов на сервер.  
-Image and bit-plane inspection in your browser. No installation or uploads.
 
-[Русский](#русский) · [English](#english) · [Демо / Demo](#demo)
+<a name="ru"></a>
 
-## Demo
+## 🇷🇺 Русский
 
-Эту PNG-картинку сохранил сам StegSolveWeb после выбора **RGB, бит 7** для аватарки `lipsumglobals`. Это вид старшего бита RGB, не найденное сообщение.  
-This is the actual PNG saved by StegSolveWeb after choosing the highest RGB bit for the sample avatar.
+StegSolveWeb — инструмент для анализа изображений и решения CTF-задач по стеганографии. Он работает в браузере: исходник видно во «Входе», а выбранный канал или битовую плоскость — в «Выходе». Изображение не отправляется на сервер.
 
-![Результат StegSolveWeb: старший совмещённый RGB-бит аватарки, 460 × 460](docs/avatar-rgb-b7.png)
+Битовая плоскость показывает один и тот же бит каждого пикселя по всему изображению. У каждого 8-битного канала есть восемь таких плоскостей: от младшего бита **b0** до старшего **b7**. Например, можно отдельно посмотреть b3 зелёного канала или открыть совмещённый вид RGB.
 
-[Скриншот приложения / Full app screenshot](docs/stegsolve-preview.png)
+### Что умеет
 
-### Как открыть слой и скачать ZIP / Layer preview and ZIP export
+- Показывать каналы R, G, B и Alpha, инверсию, градации серого, XOR и цветовые карты.
+- Открывать галерею **Все слои**: 32 отдельные плоскости RGBA и 8 совмещённых RGB. Нажми на миниатюру, чтобы открыть соответствующий слой в «Выходе».
+- Сохранять отдельный результат в PNG или все 40 слоёв в одном ZIP в исходном разрешении. В имени ZIP есть название картинки и время экспорта.
+- Показывать результат извлечения младших битов в HEX и ASCII.
 
-![Демо StegSolveWeb: галерея слоёв, просмотр слоя и скачивание ZIP](docs/stegsolve-demo.gif)
+### Как запустить
 
-[Скачать ролик MP4 / Download the MP4](docs/stegsolve-demo.mp4)
+Открой `index.html` в браузере. Перетащи изображение в окно, выбери его с диска или вставь из буфера. Для просмотра и скачивания слоёв нажми **Все слои** в панели «Выход».
 
-## Русский
+![Просмотр битовых слоёв и скачивание ZIP](docs/stegsolve-demo.gif)
 
-1. Открой `index.html` в браузере или размести корень проекта на GitHub Pages.
-2. Перетащи изображение в «Вход», выбери файл или вставь его из буфера.
-3. Нажми **Все слои** в панели «Выход». В галерее 32 отдельные плоскости R, G, B и Alpha и 8 совмещённых RGB. **b0** — младший бит, **b7** — старший. Нажатие на превью открывает слой в «Выходе», где его можно увеличить.
-4. **Скачать все · ZIP** сохраняет 40 PNG с исходным разрешением. Имя архива содержит название изображения и местное время начала экспорта, например `аватар-layers-2026-12-13_20-00-13.zip`. Упаковку можно отменить; закрытие галереи отменяет незавершённый экспорт.
+<a name="en"></a>
 
-Другие режимы: отдельные каналы, инверсия, градации серого, XOR и цветовые карты. Панель извлечения LSB показывает результаты в HEX и ASCII. При превышении лимита ZIP галерея и сохранение отдельных слоёв остаются доступны.
+## 🇬🇧 English
 
-**Клавиши:** `←` / `→` режимы · `+` / `−` масштаб · `0` масштаб 1:1 · `Ctrl / ⌘ + V` вставка · `Esc` закрыть окно.
+StegSolveWeb is a browser-based image inspection tool for steganography challenges. The **Input** panel keeps the original image visible, while **Output** shows the selected view. Images are processed locally and are not uploaded.
 
-## English
+A bit plane displays one bit position across every pixel in a channel. Each 8-bit channel has eight planes, from **b0** (least significant) to **b7** (most significant).
 
-1. Open `index.html` directly or host the project root on GitHub Pages.
-2. Drop an image into **Input**, choose a file, or paste it from the clipboard.
-3. Click **All layers** in **Output**. Browse 32 individual R, G, B and Alpha planes plus 8 combined RGB planes. **b0** is the least significant bit; **b7** is the most significant. Select a thumbnail to open that layer in Output, where you can zoom in.
-4. **Download all · ZIP** saves 40 full-resolution PNGs. The archive name contains the source name and local export start time, for example `avatar-layers-2026-12-13_20-00-13.zip`. Closing the gallery cancels an unfinished export.
+- Inspect R, G, B and Alpha channels, inversion, grayscale, XOR and color maps.
+- Open **All layers** to browse 32 individual RGBA planes and 8 combined RGB views. Select a thumbnail to open that layer in **Output**.
+- Save one PNG or download all 40 full-resolution PNGs in a single ZIP named after the source image and export time.
+- View extracted low-bit data in HEX or ASCII.
 
-Other modes include individual channels, invert, grayscale, XOR and color maps. The LSB extraction panel displays HEX and ASCII. If a ZIP would exceed the memory limit, individual layers can still be viewed and saved.
-
-**Shortcuts:** `←` / `→` modes · `+` / `−` zoom · `0` reset to 1:1 · `Ctrl / ⌘ + V` paste · `Esc` close a dialog.
+Open `index.html` in your browser, then drop in an image, choose a file, or paste it from the clipboard.
