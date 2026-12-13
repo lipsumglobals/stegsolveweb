@@ -5,10 +5,12 @@
   var V = window.StegViewer;
   var O = window.StegOperations;
   var X = window.StegExtract;
+  var Layers = window.StegLayers;
   var modes = [];
   var activeKey = 'normal';
   var renderedKey = null;
   var fileName = '';
+  var archiveSource = '';
   var fileType = '';
   var outputTab = 'image';
   var extraction = null;
@@ -57,6 +59,7 @@
     ['msbFirst', 'lsbFirst'].forEach(function (key, index) { $('bitOrder').options[index].textContent = I.t(key); });
     ['orderRow', 'orderCol', 'orderPlane'].forEach(function (key, index) { $('extractOrder').options[index].textContent = I.t(key); });
     modes = window.StegModes.build();
+    Layers.setModes(modes);
     O.render(modes, activeKey, selectMode);
     updateModeUI();
     updateOutputInfo();
@@ -96,6 +99,7 @@
 
   function updateViewerState() {
     var hasImage = V.hasImage();
+    $('layersBtn').disabled = !hasImage;
     $('inputPlaceholder').hidden = hasImage;
     $('placeholder').hidden = hasImage;
     $('inputImageFrame').hidden = !hasImage;
@@ -174,9 +178,11 @@
   }
 
   function clearInput() {
+    Layers.close();
     loadVersion++;
     V.clear();
     fileName = '';
+    archiveSource = '';
     fileType = '';
     renderedKey = null;
     extraction = null;
@@ -188,13 +194,17 @@
     updateZoom();
   }
 
-  function loadFile(file) {
+  function loadFile(file, pasted) {
     if (!file) return;
+    Layers.close();
     var version = ++loadVersion;
     V.loadFromFile(file, {
       onload: function () {
         if (version !== loadVersion) return;
+        Layers.close();
         fileName = file.name || 'clipboard.png';
+        archiveSource = pasted && (!file.name || /^(image|clipboard)\.[^.]+$/i.test(file.name))
+          ? 'paste' : (file.name || 'untitled');
         fileType = file.type || '';
         extraction = null;
         X.clear();
@@ -224,6 +234,69 @@
       link.click();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     }
+  }
+
+  // Keep the native top layer and its focus trap until the exit completes.
+  // Transitions can reverse a partial entrance without flashing a full frame.
+  function createDialogMotion(dialog, trigger, onDismiss, onClosed) {
+    var closing = false;
+    var timer;
+
+    function show() {
+      if (dialog.open || closing) return;
+      var animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (animate) dialog.classList.add('is-opening');
+      dialog.showModal();
+      if (animate) {
+        // Establish both start values before changing the target in this frame.
+        void getComputedStyle(dialog).opacity;
+        void getComputedStyle(dialog, '::backdrop').opacity;
+        dialog.classList.remove('is-opening');
+      }
+    }
+
+    function finish() {
+      if (!closing) return;
+      closing = false;
+      clearTimeout(timer);
+      dialog.removeEventListener('transitionend', onEnd);
+      if (dialog.open) dialog.close();
+      dialog.classList.remove('is-closing');
+      if (onClosed) onClosed();
+      if (trigger.isConnected && !trigger.disabled && !document.querySelector('dialog[open]')) {
+        trigger.focus({ preventScroll: true });
+      }
+    }
+
+    function onEnd(event) {
+      if (event.target === dialog && !event.pseudoElement && event.propertyName === 'opacity') finish();
+    }
+
+    function close() {
+      if (!dialog.open || closing) return;
+      closing = true;
+      if (onDismiss) onDismiss();
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        finish();
+        return;
+      }
+      dialog.addEventListener('transitionend', onEnd);
+      dialog.classList.add('is-closing');
+      // Safety net if a transition is suppressed or cancelled by the browser.
+      timer = setTimeout(finish, 240);
+    }
+
+    dialog.addEventListener('cancel', function (event) {
+      event.preventDefault();
+      close();
+    });
+    dialog.addEventListener('click', function (event) {
+      if (event.target !== dialog) return;
+      var box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right ||
+          event.clientY < box.top || event.clientY > box.bottom) close();
+    });
+    return { show: show, close: close };
   }
 
   function bindEvents() {
@@ -365,34 +438,11 @@
         };
       }
     });
-    $('helpBtn').addEventListener('click', function () {
-      var dlg = $('helpDialog');
-      dlg.classList.remove('is-closing');
-      dlg.showModal();
-    });
-    function closeHelpDialog() {
-      var dlg = $('helpDialog');
-      if (!dlg.open || dlg.classList.contains('is-closing')) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        dlg.close();
-        return;
-      }
-      dlg.classList.add('is-closing');
-      setTimeout(function () {
-        dlg.classList.remove('is-closing');
-        dlg.close();
-      }, 170);
-    }
+    var help = createDialogMotion($('helpDialog'), $('helpBtn'));
+    $('helpBtn').addEventListener('click', help.show);
     $('helpDialog').querySelector('form').addEventListener('submit', function (event) {
       event.preventDefault();
-      closeHelpDialog();
-    });
-    $('helpDialog').addEventListener('cancel', function (event) {
-      event.preventDefault();
-      closeHelpDialog();
-    });
-    $('helpDialog').addEventListener('click', function (event) {
-      if (event.target === this) closeHelpDialog();
+      help.close();
     });
     $('dismissNoticeBtn').addEventListener('click', function () { $('notice').hidden = true; });
     $('collapseRecipeBtn').addEventListener('click', function () {
@@ -444,11 +494,11 @@
       var items = event.clipboardData && event.clipboardData.items;
       if (!items) return;
       for (var i = 0; i < items.length; i++) {
-        if (items[i].type.indexOf('image/') === 0) { event.preventDefault(); loadFile(items[i].getAsFile()); return; }
+        if (items[i].type.indexOf('image/') === 0) { event.preventDefault(); loadFile(items[i].getAsFile(), true); return; }
       }
     });
     window.addEventListener('keydown', function (event) {
-      if ($('helpDialog').open || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if ($('layersDialog').open || $('helpDialog').open || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target.closest('input, select, textarea, [contenteditable="true"], [role="separator"]')) return;
       if (!V.hasImage()) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -473,6 +523,7 @@
   I.init();
   V.init();
   X.init();
+  Layers.init(selectMode, function () { return archiveSource; }, createDialogMotion);
   O.initSearch();
   window.StegLayout.init();
   bindEvents();

@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  var CHANNEL_KEYS = ['ch_red', 'ch_green', 'ch_blue', 'ch_alpha'];
+  var CHANNEL_KEYS = ['plane_red', 'plane_green', 'plane_blue', 'plane_alpha'];
 
   function build() {
     var t = global.StegI18n.t;
