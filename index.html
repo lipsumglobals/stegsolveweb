@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="StegsolveWeb — локальный инструмент для анализа изображений и LSB-стеганографии.">
+  <meta name="theme-color" content="#f6f7f9">
+  <title>StegsolveWeb</title>
+  <link rel="icon" href="data:,">
+  <script src="js/startup.js"></script>
+  <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
+    <symbol id="open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></symbol>
+    <symbol id="layout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></symbol>
+    <symbol id="fullscreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></symbol>
+    <symbol id="fit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="previous" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></symbol>
+    <symbol id="collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><line x1="12" y1="17.5" x2="12.01" y2="17.5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M12 1.75c.46 0 .88.26 1.08.67l2.58 5.23 5.77.84c.45.06.83.38.97.81.14.43.02.9-.31 1.22l-4.18 4.07.99 5.75c.08.45-.11.9-.48 1.17a1.2 1.2 0 0 1-1.26.09L12 18.88l-5.16 2.72a1.2 1.2 0 0 1-1.26-.09 1.2 1.2 0 0 1-.48-1.17l.99-5.75-4.18-4.07a1.2 1.2 0 0 1-.31-1.22c.14-.43.52-.75.97-.81l5.77-.84 2.58-5.23c.2-.41.62-.67 1.08-.67z"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  </svg>
+
+  <div class="app-loader" id="appLoader" role="status" aria-live="polite">
+    <span class="loader-brand">StegsolveWeb</span>
+    <p class="loader-caption" data-i18n="loadingWorkspace">Загрузка…</p>
+    <div class="loader-track" aria-hidden="true"><span></span></div>
+  </div>
+
+  <div class="app" id="appRoot">
+    <header class="topbar">
+      <canvas class="topbar-matrix" id="topbarMatrix" aria-hidden="true"></canvas>
+      <div class="brand-lockup">
+        <span class="brand-name">StegsolveWeb</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="star-btn" id="starBtn" href="https://github.com/lipsumglobals/stegsolveweb" target="_blank" rel="noopener noreferrer" data-title="starRepo">
+          <svg class="icon" aria-hidden="true"><use href="#star"/></svg>
+          <span data-i18n="star">Star</span>
+        </a>
+        <div class="lang-switch" role="group" data-label="language" aria-label="Язык">
+          <button type="button" data-lang="ru" aria-pressed="true" aria-label="Русский" title="Русский">
+            <span class="flag-emoji" aria-hidden="true"><svg viewBox="0 0 24 18"><rect width="24" height="6" fill="#fff"/><rect y="6" width="24" height="6" fill="#0039A6"/><rect y="12" width="24" height="6" fill="#D52B1E"/></svg></span>
+          </button>
+          <button type="button" data-lang="en" aria-pressed="false" aria-label="English" title="English">
+            <span class="flag-emoji" aria-hidden="true"><svg viewBox="0 0 24 18"><rect width="24" height="18" fill="#012169"/><path d="M0 0l24 18M24 0L0 18" stroke="#fff" stroke-width="3.6"/><path d="M0 0l24 18M24 0L0 18" stroke="#C8102E" stroke-width="1.8"/><path d="M12 0v18M0 9h24" stroke="#fff" stroke-width="5.4"/><path d="M12 0v18M0 9h24" stroke="#C8102E" stroke-width="3.2"/></svg></span>
+          </button>
+        </div>
+        <button class="icon-btn theme-btn" id="themeBtn" type="button" data-title="toggleTheme" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#moon"/></svg>
+        </button>
+        <button class="banner-action" id="helpBtn" type="button" data-title="help">
+          <svg class="icon" aria-hidden="true"><use href="#help"/></svg>
+          <span data-i18n="help">Справка</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <aside class="panel operations-panel" id="operationsPane" aria-labelledby="operationsTitle">
+        <div class="panel-head">
+          <h2 class="panel-title" id="operationsTitle" data-i18n="operations">Операции</h2>
+          <span class="panel-count" id="operationsCount">54</span>
+        </div>
+        <div class="search-wrap">
+          <svg class="icon search-icon" aria-hidden="true"><use href="#search"/></svg>
+          <input id="operationSearch" class="search-input" type="search" placeholder="Поиск…" data-label="searchPlaceholder" aria-label="Поиск операций" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="operations-scroll">
+          <div id="operationsList" class="operations-list"></div>
+          <p class="search-empty" id="searchEmpty" data-i18n="noOperations" hidden>Ничего не найдено</p>
+        </div>
+      </aside>
+
+      <div class="splitter splitter-horizontal" id="operationsSplitter" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="operationsPane" data-label="resizeOperations" aria-label="Ширина операций" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24"></div>
+
+      <section class="panel recipe-panel" id="recipePane" aria-labelledby="recipeTitle">
+        <div class="panel-head">
+          <h2 class="panel-title" id="recipeTitle" data-i18n="recipe">Рецепт</h2>
+          <div class="pane-actions">
+            <button class="icon-btn" id="collapseRecipeBtn" type="button" data-title="collapseArguments" aria-expanded="true" aria-controls="recipeScroll">
+              <svg class="icon" aria-hidden="true"><use href="#collapse"/></svg>
+            </button>
+            <button class="icon-btn" id="resetRecipeBtn" type="button" data-title="resetRecipe">
+              <svg class="icon" aria-hidden="true"><use href="#delete"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="recipe-scroll" id="recipeScroll">
+          <article class="recipe-operation">
+            <div class="operation-head">
+              <h3 id="activeModeName">Обычный</h3>
+              <div class="pane-actions">
+                <button class="icon-btn" id="prevBtn" type="button" data-title="previousMode">
+                  <svg class="icon" aria-hidden="true"><use href="#previous"/></svg>
+                </button>
+                <button class="icon-btn" id="nextBtn" type="button" data-title="nextMode">
+                  <svg class="icon" aria-hidden="true"><use href="#next"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="operation-body">
+              <div class="recipe-caption"><span data-i18n="viewMode">Режим просмотра</span><span id="modeCounter">1 / 54</span></div>
+              <p class="operation-description" id="modeDescription"></p>
+            </div>
+          </article>
+
+          <details class="recipe-operation" id="extractSettings" open>
+            <summary class="operation-head">
+              <h3 id="extractCardTitle" data-i18n="extractTitle">Извлечение LSB</h3>
+              <svg class="icon details-chevron" aria-hidden="true"><use href="#expand"/></svg>
+            </summary>
+            <div class="operation-body">
+              <div class="field-row">
+                <div class="field">
+                  <label class="label" for="bitOrder" data-i18n="bitOrder">Порядок битов</label>
+                  <select class="select" id="bitOrder"><option value="msb">MSB first</option><option value="lsb">LSB first</option></select>
+                </div>
+                <div class="field">
+                  <label class="label" for="extractOrder" data-i18n="extractOrder">Обход</label>
+                  <select class="select" id="extractOrder"><option value="row">По строкам</option><option value="col">По столбцам</option><option value="plane">По плоскостям</option></select>
+                </div>
+              </div>
+              <fieldset class="field"><legend class="label" data-i18n="bits">Биты</legend><div class="checks-grid" id="bitsGrid"></div></fieldset>
+              <fieldset class="field"><legend class="label" data-i18n="channels">Каналы</legend><div class="checks-grid channels" id="channelsGrid"></div></fieldset>
+              <button class="btn extract-btn" id="extractBtn" type="button" data-i18n="extractBtn" disabled>Извлечь данные</button>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="splitter splitter-horizontal" id="recipeSplitter" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="recipePane" data-label="resizeRecipe" aria-label="Ширина рецепта" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30"></div>
+
+      <section class="io-column" id="ioPane" aria-label="Input / Output">
+        <section class="panel input-pane" id="inputPane" aria-labelledby="inputTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="inputTitle" data-i18n="input">Вход</h2>
+            <div class="pane-actions">
+              <button class="icon-btn" id="openBtn" type="button" data-title="openImage"><svg class="icon" aria-hidden="true"><use href="#open"/></svg></button>
+              <input id="fileInput" type="file" accept="image/*" hidden>
+              <button class="icon-btn" id="clearInputBtn" type="button" data-title="clearInput" disabled><svg class="icon" aria-hidden="true"><use href="#delete"/></svg></button>
+              <button class="icon-btn" id="resetLayoutBtn" type="button" data-title="resetLayout"><svg class="icon" aria-hidden="true"><use href="#layout"/></svg></button>
+            </div>
+          </div>
+          <div class="io-stage input-stage" id="inputStage">
+            <div class="empty-state" id="inputPlaceholder">
+              <p class="empty-title" data-i18n="emptyTitle">Перетащите изображение сюда</p>
+              <p class="empty-description" data-i18n="inputHint">PNG, JPEG, WebP и другие форматы</p>
+              <button class="empty-open" id="emptyOpenBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#open"/></svg><span data-i18n="chooseFile">Выбрать изображение</span></button>
+              <span class="paste-hint" data-i18n="pasteHint">или вставьте из буфера · Ctrl / ⌘ + V</span>
+            </div>
+            <div class="input-image-frame" id="inputImageFrame" hidden><canvas id="inputCanvas"></canvas></div>
+          </div>
+          <div class="pane-status input-meta">
+            <span id="metaName" class="file-name"></span>
+            <span id="metaSize"></span>
+            <span id="metaType"></span>
+          </div>
+        </section>
+
+        <div class="splitter splitter-vertical" id="ioSplitter" role="separator" tabindex="0" aria-orientation="horizontal" aria-controls="inputPane" data-label="resizeInput" aria-label="Высота входа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+
+        <section class="panel output-pane" id="outputPane" aria-labelledby="outputTitle">
+          <div class="panel-head">
+            <div class="output-heading"><h2 class="panel-title" id="outputTitle" data-i18n="output">Выход</h2></div>
+            <div class="pane-actions">
+              <button class="icon-btn" id="saveBtn" type="button" data-title="savePng" disabled><svg class="icon" aria-hidden="true"><use href="#save"/></svg></button>
+              <button class="icon-btn" id="zoomFitBtn" type="button" data-title="fitImage" disabled><svg class="icon" aria-hidden="true"><use href="#fit"/></svg></button>
+              <button class="icon-btn" id="maximizeBtn" type="button" data-title="maximizeOutput" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#fullscreen"/></svg></button>
+            </div>
+          </div>
+          <div class="output-toolbar">
+            <div class="output-tabs" role="tablist" data-label="outputFormat" aria-label="Формат результата">
+              <button class="output-tab" id="imageTab" role="tab" aria-selected="true" aria-controls="imageOutput" type="button" data-i18n="image">Изображение</button>
+              <button class="output-tab" id="dataTab" role="tab" aria-selected="false" aria-controls="dataOutput" tabindex="-1" type="button">HEX / ASCII</button>
+            </div>
+            <div class="zoom-tools" id="zoomTools">
+              <button class="icon-btn" id="zoomOutBtn" type="button" data-title="zoomOut" disabled>−</button>
+              <button class="zoom-value" id="zoomResetBtn" type="button" data-title="resetZoom" disabled><span id="zoomLabel">100%</span></button>
+              <button class="icon-btn" id="zoomInBtn" type="button" data-title="zoomIn" disabled>+</button>
+            </div>
+          </div>
+          <div class="image-output" id="imageOutput" role="tabpanel" aria-labelledby="imageTab">
+            <div class="io-stage viewer-stage" id="viewer">
+              <div class="empty-state output-empty" id="placeholder"><p class="empty-title" data-i18n="noImage">Нет изображения</p></div>
+              <div class="canvas-frame" id="canvasFrame" hidden><canvas id="canvas"></canvas></div>
+            </div>
+          </div>
+          <div class="data-output" id="dataOutput" role="tabpanel" aria-labelledby="dataTab" hidden>
+            <div class="extract-meta" id="extractMeta" hidden></div>
+            <div class="extract-sections">
+              <section class="extract-block">
+                <div class="extract-block-head">
+                  <span class="extract-block-title">HEX</span>
+                  <button class="copy-btn" id="copyHexBtn" type="button" disabled>
+                    <svg class="icon" aria-hidden="true"><use href="#copy"/></svg>
+                    <span data-i18n="copy">Копировать</span>
+                  </button>
+                </div>
+                <textarea class="extract-output" id="extractHex" data-label="extractHexPlaceholder" aria-label="HEX" spellcheck="false" readonly></textarea>
+              </section>
+              <section class="extract-block">
+                <div class="extract-block-head">
+                  <span class="extract-block-title">ASCII</span>
+                  <button class="copy-btn" id="copyAsciiBtn" type="button" disabled>
+                    <svg class="icon" aria-hidden="true"><use href="#copy"/></svg>
+                    <span data-i18n="copy">Копировать</span>
+                  </button>
+                </div>
+                <textarea class="extract-output" id="extractAscii" data-label="extractAsciiPlaceholder" aria-label="ASCII" spellcheck="false" readonly></textarea>
+              </section>
+            </div>
+          </div>
+          <div class="pane-status output-meta"><span class="output-mode" id="outputModeName"></span><span id="outputDetails"></span><span id="renderTime"></span></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="notification" id="notice" role="status" hidden><span id="noticeText"></span><button class="icon-btn" id="dismissNoticeBtn" type="button" data-title="close"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dialog-head">
+      <div class="dialog-title-wrap">
+        <svg class="icon dialog-icon" aria-hidden="true"><use href="#help"/></svg>
+        <h2 id="helpTitle" data-i18n="help">Справка</h2>
+      </div>
+      <form method="dialog"><button class="icon-btn" type="submit" data-title="close"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></form>
+    </div>
+    <div class="dialog-body">
+      <div class="help-card">
+        <p data-i18n="helpIntro">Откройте изображение и выберите операцию слева. Исходник остаётся во входе, результат отображается на выходе.</p>
+      </div>
+      <div class="help-section">
+        <div class="help-section-title" data-i18n="shortcutsTitle">Горячие клавиши</div>
+        <dl class="shortcuts">
+          <div class="shortcut-row"><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd data-i18n="helpModes">Предыдущий / следующий режим</dd></div>
+          <div class="shortcut-row"><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd data-i18n="helpZoom">Масштаб изображения</dd></div>
+          <div class="shortcut-row"><dt><kbd>0</kbd></dt><dd data-i18n="resetZoom">Масштаб 1:1</dd></div>
+          <div class="shortcut-row"><dt><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>V</kbd></dt><dd data-i18n="helpPaste">Вставить изображение</dd></div>
+        </dl>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/matrix.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/modes.js"></script>
+  <script src="js/operations.js"></script>
+  <script src="js/viewer.js"></script>
+  <script src="js/extract.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
